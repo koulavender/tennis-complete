@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tennis Game</title>
+<style>
+body { text-align:center; background:#2e8b57; color:white; }
+canvas { background:#006400; display:block; margin:auto; }
+button { padding:10px; margin:5px; }
+</style>
+</head>
+<body>
+
+<h2>🎾 テニスゲーム</h2>
+
+<canvas id="game" width="800" height="400"></canvas>
+
+<div>
+<button ontouchstart="keys.up=true" ontouchend="keys.up=false">⬆</button>
+<button ontouchstart="keys.down=true" ontouchend="keys.down=false">⬇</button>
+<button ontouchstart="keys.hit=true" ontouchend="keys.hit=false">打つ</button>
+</div>
+
+<script>
+let y = 150;
+let enemyY = 150;
+
+let ballX = 400;
+let ballY = 200;
+let dx = 4;
+let dy = 2;
+
+let score = 0;
+let enemyScore = 0;
+
+let keys = {};
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+function update(){
+  if(keys.up) y -= 5;
+  if(keys.down) y += 5;
+
+  if(enemyY + 50 < ballY) enemyY += 3;
+  else enemyY -= 3;
+
+  ballX += dx;
+  ballY += dy;
+
+  if(ballY < 0 || ballY > 400) dy *= -1;
+
+  if(ballX < 20 && ballY > y && ballY < y+100){
+    if(keys.hit){
+      dx = Math.abs(dx);
+    }
+  }
+
+  if(ballX > 780 && ballY > enemyY && ballY < enemyY+100){
+    dx = -Math.abs(dx);
+  }
+
+  if(ballX < 0){
+    enemyScore++;
+    reset();
+  }
+
+  if(ballX > 800){
+    score++;
+    reset();
+  }
+}
+
+function reset(){
+  ballX = 400;
+  ballY = 200;
+  dx *= -1;
+}
+
+function draw(){
+  ctx.clearRect(0,0,800,400);
+
+  ctx.fillStyle="white";
+
+  ctx.fillRect(10,y,10,100);
+  ctx.fillRect(780,enemyY,10,100);
+
+  ctx.beginPath();
+  ctx.arc(ballX,ballY,8,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillText(score,200,50);
+  ctx.fillText(enemyScore,600,50);
+}
+
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+
+</body>
+</html>
